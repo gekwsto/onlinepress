@@ -1,0 +1,39 @@
+name: onlinepress
+
+services:
+  app:
+    container_name: onlinepress-app
+    build:
+      context: .
+      args:
+        # Passed at build time so NEXT_PUBLIC_* is baked into the JS bundle.
+        # docker-compose reads this automatically from .env in the repo root.
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://onlinepress.gr}
+    ports:
+      - "3010:3000"
+    env_file:
+      - .env
+    volumes:
+      # Bind-mount the uploads directory so images survive container rebuilds.
+      # Host path ./public/uploads is relative to this docker-compose.yml file
+      # (i.e. the onlinepress checkout — fully separate from any other project's uploads).
+      - ./public/uploads:/app/public/uploads
+    networks:
+      - onlinepress-network
+    restart: unless-stopped
+
+  maintenance:
+    container_name: onlinepress-maintenance
+    build:
+      context: .
+      target: maintenance
+    env_file:
+      - .env
+    networks:
+      - onlinepress-network
+    profiles:
+      - maintenance
+
+networks:
+  onlinepress-network:
+    name: onlinepress-network
