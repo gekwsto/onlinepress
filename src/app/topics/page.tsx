@@ -7,7 +7,8 @@ import { ArticleStatus, ArticleType } from '@/generated/prisma/enums';
 import { canonicalUrl } from '@/lib/seo';
 import { BRAND } from '@/config/brand';
 
-export const revalidate = 3600;
+// No revalidate here — the root layout is force-dynamic (see src/app/layout.tsx for why),
+// which renders every request fresh regardless of what this page declares.
 
 export const metadata: Metadata = {
   title: `Θέματα & Clusters | ${BRAND.name}`,

@@ -3,7 +3,12 @@ import { prisma } from '@/lib/db';
 import { xmlEscape, xmlResponse } from '@/lib/xml';
 import { DISPLAY_CATEGORIES } from '@/config/categories';
 
-export const revalidate = 3600;
+// force-dynamic instead of revalidate: without it, a route handler with no dynamic APIs
+// is eligible for build-time static generation, and this one's prisma.category.findMany()
+// would run during `next build` — unreachable from the Docker builder stage (no
+// DATABASE_URL, no network path to the db service). Matches news-sitemap.xml's existing
+// pattern; sitemap crawls are infrequent enough that per-request generation is cheap.
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const displaySlugs = DISPLAY_CATEGORIES.map((c) => c.slug);

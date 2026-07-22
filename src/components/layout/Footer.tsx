@@ -1,22 +1,15 @@
 import Link from 'next/link';
 import { Rss, Mail } from 'lucide-react';
 import { XIcon, FacebookIcon, InstagramIcon } from '@/components/ui/SocialIcons';
-import { prisma } from '@/lib/db';
 import Logo from '@/components/ui/Logo';
 import { BRAND } from '@/config/brand';
 import { DISPLAY_CATEGORIES } from '@/config/categories';
 
-export default async function Footer() {
+export default function Footer() {
   const year = new Date().getFullYear();
-  const displaySlugs = DISPLAY_CATEGORIES.map((c) => c.slug);
-  const rawCategories = await prisma.category.findMany({
-    where: { slug: { in: displaySlugs } },
-    select: { name: true, slug: true },
-  });
-  // Sort by DISPLAY_CATEGORIES order
-  const categories = DISPLAY_CATEGORIES
-    .map((dc) => rawCategories.find((c) => c.slug === dc.slug))
-    .filter((c): c is { name: string; slug: string } => c != null);
+  // DISPLAY_CATEGORIES already carries {name, slug} for every nav category — querying
+  // Prisma for the same data was a redundant round-trip on every single page render.
+  const categories = DISPLAY_CATEGORIES;
 
   return (
     <footer className="bg-slate-900 text-slate-400 mt-16">

@@ -6,7 +6,8 @@ import TrendingSidebar from '@/components/ui/TrendingSidebar';
 import { BRAND } from '@/config/brand';
 import { DISPLAY_CATEGORIES } from '@/config/categories';
 
-export const revalidate = 60;
+// No revalidate here — the root layout is force-dynamic (see src/app/layout.tsx for why),
+// which renders every request fresh regardless of what this page declares.
 
 export const metadata: Metadata = {
   title: `Όλα τα Άρθρα | ${BRAND.name}`,

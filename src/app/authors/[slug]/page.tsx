@@ -34,15 +34,13 @@ const SOCIAL_ICONS: Record<string, { label: string; svg: string }> = {
   },
 };
 
+// No generateStaticParams(): it required a database connection reachable from inside
+// `next build`, which the Docker builder stage never has (isolated, ephemeral, no
+// DATABASE_URL). Paths render on first request instead of at build.
+// `revalidate` no longer does anything here — the root layout is force-dynamic (see
+// src/app/layout.tsx), which renders every request fresh regardless. Left in place as
+// documentation of the caching this page would use if that ever changes.
 export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  const authors = await prisma.author.findMany({
-    where: { isActive: true },
-    select: { slug: true },
-  });
-  return authors.map((a) => ({ slug: a.slug }));
-}
 
 export async function generateMetadata({
   params,

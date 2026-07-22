@@ -7,12 +7,13 @@ import { isDisplayCategory, DISPLAY_CATEGORY_MAP, DISPLAY_CATEGORIES } from '@/c
 import ArticleCard from '@/components/articles/ArticleCard';
 import TrendingSidebar from '@/components/ui/TrendingSidebar';
 
+// No generateStaticParams(): it required a database connection reachable from inside
+// `next build`, which the Docker builder stage never has (isolated, ephemeral, no
+// DATABASE_URL). Paths render on first request instead of at build.
+// `revalidate` no longer does anything here — the root layout is force-dynamic (see
+// src/app/layout.tsx), which renders every request fresh regardless. Left in place as
+// documentation of the caching this page would use if that ever changes.
 export const revalidate = 300;
-
-export async function generateStaticParams() {
-  const categories = await prisma.category.findMany({ select: { slug: true } });
-  return categories.map((c) => ({ slug: c.slug }));
-}
 
 export async function generateMetadata({
   params,

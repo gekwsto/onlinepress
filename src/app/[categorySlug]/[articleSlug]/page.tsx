@@ -19,23 +19,26 @@ import { formatDateWithTime } from '@/lib/utils';
 import { toGreeklish } from '@/lib/greeklish';
 import ViewTracker from '@/components/ui/ViewTracker';
 
-export async function generateStaticParams() {
-  const articles = await prisma.article.findMany({
-    where: { status: 'PUBLISHED' },
-    select: { slug: true, category: { select: { slug: true } } },
-  });
-  return articles.map((a) => ({
-    categorySlug: a.category.slug,
-    articleSlug: a.slug,
-  }));
-}
+// No generateStaticParams() here on purpose. This route used to enumerate every
+// PUBLISHED article via a build-time prisma.article.findMany() call, which requires a
+// reachable database from inside `next build`. That's fine on a dev machine (DATABASE_URL
+// points at a Postgres the host can actually reach), but it's the wrong architecture for a
+// Docker image build: the builder stage is an isolated, ephemeral container with no
+// DATABASE_URL and no network path to the app's db service — image builds are supposed to
+// be hermetic and reproducible, not depend on a live service being reachable. With no
+// generateStaticParams, Next treats every path here as dynamic, rendered on first request
+// against the real runtime DATABASE_URL, which the builder never has.
+// `revalidate` no longer does anything here — the root layout is force-dynamic (see
+// src/app/layout.tsx), which renders every request fresh regardless. Left in place as
+// documentation of the caching this page would use if that ever changes.
+export const revalidate = 3600;
 
 // Article slugs keep their Greek characters (unlike category/author/tag slugs, which are
-// transliterated to ASCII). During static generation Next.js hands the page/metadata
-// functions the still-percent-encoded segment value instead of the decoded one, so any
-// article with non-ASCII characters in its slug 404s despite generateStaticParams()
-// listing it correctly. decodeURIComponent is a no-op on an already-decoded string, so
-// this is safe for the normal (non-SSG) request path too.
+// transliterated to ASCII). Kept as defense-in-depth: without generateStaticParams every
+// request now goes through Next's normal per-request dynamic-segment decoding rather than
+// the build-time SSG path that used to hand this function a still-percent-encoded value,
+// but decodeURIComponent is a no-op on an already-decoded string, so there's no downside
+// to leaving the safety net in place.
 function decodeSlugParam(slug: string): string {
   try {
     return decodeURIComponent(slug);

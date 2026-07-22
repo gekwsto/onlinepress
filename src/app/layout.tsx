@@ -21,6 +21,19 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+// Every public page shares this layout, and HeaderWrapper renders a genuinely live
+// "recent articles" ticker (prisma.article.findMany, ordered by publishedAt) — there is
+// no static fallback for that. Without Partial Prerendering enabled, a page is either
+// fully static or fully dynamic; there's no way to statically prerender a page's own
+// content while leaving just this one shared header fragment dynamic. Marking the ROOT
+// layout dynamic (rather than sprinkling `export const dynamic` across every leaf page)
+// keeps this a single source of truth and automatically covers any future page added
+// under it, so nobody has to remember to re-declare it. This is also why none of the
+// per-page `revalidate` exports below can do anything anymore — force-dynamic means every
+// request is rendered fresh, which is a fair trade for a news site where staleness is a
+// worse failure mode than an extra Postgres round-trip per request.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.domain),
   title: {

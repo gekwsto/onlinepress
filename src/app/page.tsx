@@ -14,7 +14,8 @@ import TrendingSidebar from '@/components/ui/TrendingSidebar';
 import NewsletterSection from '@/components/sections/NewsletterSection';
 import DiscussionTopics from '@/components/sections/DiscussionTopics';
 
-export const revalidate = 60;
+// No revalidate here — the root layout is force-dynamic (see src/app/layout.tsx for why),
+// which renders every request fresh regardless of what this page declares.
 
 export const metadata: Metadata = {
   title: `${BRAND.name} — ${BRAND.tagline}`,

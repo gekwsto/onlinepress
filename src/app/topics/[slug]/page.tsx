@@ -10,8 +10,12 @@ const ORG_REF = { '@id': `${BRAND.domain}/#organization` } as const;
 import { ArticleStatus, ArticleType } from '@/generated/prisma/enums';
 import { formatRelativeDate } from '@/lib/utils';
 
-export const revalidate = 3600;
+// No revalidate here — the root layout is force-dynamic (see src/app/layout.tsx for why),
+// which renders every request fresh regardless of what this page declares.
 
+// Safe to keep: this list comes from the static CLUSTERS config, not the database, so it
+// carries no build-time DB dependency (unlike the generateStaticParams calls that were
+// removed elsewhere in this app).
 export async function generateStaticParams() {
   return CLUSTERS.map((c) => ({ slug: c.slug }));
 }
