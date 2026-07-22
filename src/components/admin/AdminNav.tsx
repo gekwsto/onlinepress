@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from 'next-auth/react';
+import Logo from '@/components/ui/Logo';
 import {
   LayoutDashboard,
   CheckSquare,
@@ -96,10 +97,7 @@ export default function AdminNav({ user }: AdminNavProps) {
         {/* Logo */}
         <div className="px-6 py-5 border-b border-slate-800">
           <Link href="/" className="inline-flex flex-col leading-none">
-            <span className="font-black text-base tracking-widest">
-              <span className="text-red-500">ΑΙ</span>
-              <span className="text-white">ΣΧΟΛΙΑΣΜΟΣ</span>
-            </span>
+            <Logo />
             <span className="text-slate-500 text-[9px] tracking-widest mt-0.5">ADMIN PANEL</span>
           </Link>
         </div>
@@ -148,9 +146,8 @@ export default function AdminNav({ user }: AdminNavProps) {
         className="lg:hidden fixed top-0 inset-x-0 z-40 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 h-14"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <Link href="/" className="font-black text-sm tracking-widest shrink-0">
-          <span className="text-red-500">ΑΙ</span>
-          <span className="text-white">ΣΧΟΛΙΑΣΜΟΣ</span>
+        <Link href="/" className="shrink-0">
+          <Logo size="sm" />
         </Link>
         <button
           onClick={() => setDrawerOpen(true)}
@@ -184,10 +181,7 @@ export default function AdminNav({ user }: AdminNavProps) {
         {/* Drawer header */}
         <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
           <Link href="/" className="inline-flex flex-col leading-none">
-            <span className="font-black text-base tracking-widest">
-              <span className="text-red-500">ΑΙ</span>
-              <span className="text-white">ΣΧΟΛΙΑΣΜΟΣ</span>
-            </span>
+            <Logo />
             <span className="text-slate-500 text-[9px] tracking-widest mt-0.5">ADMIN PANEL</span>
           </Link>
           <button

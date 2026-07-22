@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
@@ -5,6 +6,11 @@ import { prisma } from '@/lib/db';
 import AdminShell from '@/components/admin/AdminShell';
 import { computeSeoScore, gradeColor } from '@/lib/seo-checker';
 import { ARTICLE_PUBLIC_SELECT } from '@/lib/article-mapper';
+import { BRAND } from '@/config/brand';
+
+export const metadata: Metadata = {
+  title: `SEO Dashboard | Admin ${BRAND.name}`,
+};
 
 export const dynamic = 'force-dynamic';
 

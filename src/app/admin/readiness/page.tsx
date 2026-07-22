@@ -1,7 +1,13 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import AdminShell from '@/components/admin/AdminShell';
+import { BRAND } from '@/config/brand';
+
+export const metadata: Metadata = {
+  title: `Readiness | Admin ${BRAND.name}`,
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +24,7 @@ async function runChecks(): Promise<CheckItem[]> {
   const envVars = [
     { key: 'OPENAI_API_KEY', label: 'OPENAI_API_KEY' },
     { key: 'DATABASE_URL', label: 'DATABASE_URL' },
-    { key: 'NEXTAUTH_SECRET', label: 'NEXTAUTH_SECRET' },
+    { key: 'AUTH_SECRET', label: 'AUTH_SECRET' },
     { key: 'FACEBOOK_PAGE_ID', label: 'FACEBOOK_PAGE_ID' },
     { key: 'FACEBOOK_PAGE_ACCESS_TOKEN', label: 'FACEBOOK_PAGE_ACCESS_TOKEN' },
     { key: 'CRON_SECRET', label: 'CRON_SECRET' },

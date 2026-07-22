@@ -1,8 +1,14 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import AdminShell from '@/components/admin/AdminShell';
 import GeneratorForm from './GeneratorForm';
+import { BRAND } from '@/config/brand';
+
+export const metadata: Metadata = {
+  title: `AI Generator | Admin ${BRAND.name}`,
+};
 
 export const dynamic = 'force-dynamic';
 

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
@@ -6,6 +7,11 @@ import AdminShell from '@/components/admin/AdminShell';
 import { formatRelativeDate } from '@/lib/utils';
 import { getEditorialConfig } from '@/lib/editorial-config';
 import { DiscoveredStatus } from '@/generated/prisma/enums';
+import { BRAND } from '@/config/brand';
+
+export const metadata: Metadata = {
+  title: `News Discovery | Admin ${BRAND.name}`,
+};
 import FetchAllButton from './FetchAllButton';
 import DiscoveryFilters from './DiscoveryFilters';
 import DiscoveryActions from './DiscoveryActions';

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
@@ -6,6 +7,11 @@ import AdminShell from '@/components/admin/AdminShell';
 import { fetchAllHealthChecks, type ServiceHealth } from '@/lib/monitoring/health';
 import { formatRelativeDate } from '@/lib/utils';
 import { RefreshButton } from './RefreshButton';
+import { BRAND } from '@/config/brand';
+
+export const metadata: Metadata = {
+  title: `Operations | Admin ${BRAND.name}`,
+};
 import { TOKENS_PER_ARTICLE_ESTIMATE, COST_PER_TOKEN_GPT4O } from '@/lib/content-filter';
 import { SEMANTIC_TOKENS_SAVED } from '@/lib/semantic-filter';
 

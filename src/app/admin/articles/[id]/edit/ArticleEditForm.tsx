@@ -3,8 +3,9 @@
 import { useState, useTransition, useRef } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Save, Eye, ArrowLeft, Loader2, CheckCircle, Code2, FileText } from 'lucide-react';
-import { updateArticle } from '@/actions/articles';
+import { useRouter } from 'next/navigation';
+import { Save, Eye, ArrowLeft, Loader2, CheckCircle, Code2, FileText, Trash2 } from 'lucide-react';
+import { updateArticle, deleteArticle } from '@/actions/articles';
 import { markdownToHtml } from '@/lib/markdown';
 import type { Article, Category } from '@/generated/prisma/client';
 import { ArticleStatus } from '@/generated/prisma/enums';
@@ -27,11 +28,27 @@ const statusLabels: Record<ArticleStatus, string> = {
 };
 
 export default function ArticleEditForm({ article, categories, authors, imageSlot }: ArticleEditFormProps) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [isDeleting, startDeleteTransition] = useTransition();
   const [saved, setSaved] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [markdownMode, setMarkdownMode] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const handleDelete = () => {
+    if (!window.confirm(`Διαγραφή του άρθρου "${article.title}"; Αυτή η ενέργεια δεν αναιρείται.`)) return;
+    setDeleteError(null);
+    startDeleteTransition(async () => {
+      const result = await deleteArticle(article.id);
+      if (result.ok) {
+        router.push('/admin/articles');
+      } else {
+        setDeleteError(result.error);
+      }
+    });
+  };
 
   const [form, setForm] = useState({
     title: article.title,
@@ -125,6 +142,15 @@ export default function ArticleEditForm({ article, categories, authors, imageSlo
             Preview
           </Link>
           <button
+            type="button"
+            onClick={handleDelete}
+            disabled={isDeleting}
+            className="flex items-center gap-1.5 text-sm font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/70 disabled:opacity-60 px-3 py-1.5 rounded-lg transition-colors"
+          >
+            {isDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+            Διαγραφή
+          </button>
+          <button
             type="submit"
             disabled={isPending}
             className="flex items-center gap-1.5 text-sm font-bold bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white px-4 py-1.5 rounded-lg transition-colors"
@@ -140,6 +166,9 @@ export default function ArticleEditForm({ article, categories, authors, imageSlo
           </button>
         </div>
       </div>
+      {deleteError && (
+        <p className="text-sm text-red-600 dark:text-red-400 -mt-3">{deleteError}</p>
+      )}
 
       {/* Main content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

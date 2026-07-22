@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
@@ -6,6 +7,11 @@ import { formatRelativeDate } from '@/lib/utils';
 import SourceActions from './SourceActions';
 import AddSourceForm from './AddSourceForm';
 import FetchAllButton from '../news-discovery/FetchAllButton';
+import { BRAND } from '@/config/brand';
+
+export const metadata: Metadata = {
+  title: `RSS Sources | Admin ${BRAND.name}`,
+};
 import AutoGenBadge from './AutoGenBadge';
 
 export const dynamic = 'force-dynamic';

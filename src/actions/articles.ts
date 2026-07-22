@@ -142,7 +142,24 @@ export async function updateArticle(
     data = { ...data, content: sanitizeHtml(data.content) };
   }
 
-  await prisma.article.update({ where: { id }, data });
+  let becamePublished = false;
+  const updateData: typeof data & { publishedAt?: Date } = { ...data };
+  if (data.status === ArticleStatus.PUBLISHED) {
+    const existing = await prisma.article.findUnique({ where: { id }, select: { publishedAt: true } });
+    if (!existing?.publishedAt) {
+      // Manually flipping status to PUBLISHED here (outside the dedicated publishArticle
+      // action) must still stamp publishedAt — otherwise the article sorts as NULLS FIRST
+      // ahead of every real published article on the homepage/category/articles listings.
+      updateData.publishedAt = new Date();
+      becamePublished = true;
+    }
+  }
+
+  const article = await prisma.article.update({
+    where: { id },
+    data: updateData,
+    select: { slug: true, articleType: true, category: { select: { slug: true } } },
+  });
 
   if (data.title !== undefined || data.content !== undefined) {
     void markTrainingEdited(id);
@@ -151,4 +168,58 @@ export async function updateArticle(
   revalidatePath(`/admin/articles/${id}/edit`);
   revalidatePath('/admin/approvals');
   revalidatePath('/admin');
+
+  if (becamePublished) {
+    revalidatePath('/');
+    revalidatePath('/articles');
+    revalidatePath(`/${article.category.slug}/${article.slug}`);
+    revalidatePath(`/category/${article.category.slug}`);
+    revalidatePath('/sitemap.xml');
+    if (article.articleType === ArticleType.EVERGREEN) {
+      revalidatePath('/sitemap-evergreen.xml');
+    } else {
+      revalidatePath('/sitemap-articles.xml');
+      revalidatePath('/news-sitemap.xml');
+    }
+  }
+}
+
+export type DeleteArticleResult = { ok: true } | { ok: false; error: string };
+
+export async function deleteArticle(id: string): Promise<DeleteArticleResult> {
+  try {
+    await requireAuth();
+
+    const article = await prisma.article.delete({
+      where: { id },
+      select: {
+        status: true,
+        slug: true,
+        articleType: true,
+        category: { select: { slug: true } },
+      },
+    });
+
+    revalidatePath('/admin/articles');
+    revalidatePath('/admin/approvals');
+    revalidatePath('/admin');
+
+    if (article.status === ArticleStatus.PUBLISHED) {
+      revalidatePath('/');
+      revalidatePath('/articles');
+      revalidatePath(`/${article.category.slug}/${article.slug}`);
+      revalidatePath(`/category/${article.category.slug}`);
+      revalidatePath('/sitemap.xml');
+      if (article.articleType === ArticleType.EVERGREEN) {
+        revalidatePath('/sitemap-evergreen.xml');
+      } else {
+        revalidatePath('/sitemap-articles.xml');
+        revalidatePath('/news-sitemap.xml');
+      }
+    }
+
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : 'Σφάλμα διαγραφής άρθρου' };
+  }
 }

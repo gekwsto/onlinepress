@@ -30,12 +30,27 @@ export async function generateStaticParams() {
   }));
 }
 
+// Article slugs keep their Greek characters (unlike category/author/tag slugs, which are
+// transliterated to ASCII). During static generation Next.js hands the page/metadata
+// functions the still-percent-encoded segment value instead of the decoded one, so any
+// article with non-ASCII characters in its slug 404s despite generateStaticParams()
+// listing it correctly. decodeURIComponent is a no-op on an already-decoded string, so
+// this is safe for the normal (non-SSG) request path too.
+function decodeSlugParam(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ categorySlug: string; articleSlug: string }>;
 }): Promise<Metadata> {
-  const { articleSlug } = await params;
+  const { articleSlug: rawArticleSlug } = await params;
+  const articleSlug = decodeSlugParam(rawArticleSlug);
   const raw = await prisma.article.findUnique({
     where: { slug: articleSlug },
     select: {
@@ -100,7 +115,8 @@ export default async function ArticlePage({
 }: {
   params: Promise<{ categorySlug: string; articleSlug: string }>;
 }) {
-  const { categorySlug, articleSlug } = await params;
+  const { categorySlug, articleSlug: rawArticleSlug } = await params;
+  const articleSlug = decodeSlugParam(rawArticleSlug);
 
   const raw = await prisma.article.findUnique({
     where: { slug: articleSlug },

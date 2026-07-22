@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import HeaderWrapper from '@/components/layout/HeaderWrapper';
 import Footer from '@/components/layout/Footer';
+import ChromeGate from '@/components/layout/ChromeGate';
 import ThemeProvider from '@/components/ThemeProvider';
 import ServiceWorkerRegistration from '@/components/push/ServiceWorkerRegistration';
 import PushNotificationControl from '@/components/push/PushNotificationControl';
@@ -61,7 +62,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang={SITE.language} className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang={SITE.language} className={`${geistSans.variable} ${geistMono.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="antialiased bg-slate-50 dark:bg-slate-900 transition-colors duration-200">
         {/* Global NewsMediaOrganization schema — rendered once for every page */}
         <script
@@ -70,9 +71,9 @@ export default function RootLayout({
         />
         <ThemeProvider>
           <ServiceWorkerRegistration />
-          <HeaderWrapper />
+          <ChromeGate><HeaderWrapper /></ChromeGate>
           <main className="min-h-screen">{children}</main>
-          <Footer />
+          <ChromeGate><Footer /></ChromeGate>
           <PushNotificationControl />
         </ThemeProvider>
       </body>

@@ -119,7 +119,7 @@ const DEFAULT_SETTINGS: SettingsData = {
   usageCountPenalty: -1, usageCountCap: -20,
 };
 
-const THEMES = ['global', 'aisxoliasmos'];
+const THEMES = ['global', 'onlinepress'];
 
 interface Props {
   initialCategories: ImageCategory[];

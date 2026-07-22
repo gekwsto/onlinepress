@@ -1,8 +1,14 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
 import AdminShell from '@/components/admin/AdminShell';
 import FacebookTestClient from './FacebookTestClient';
+import { BRAND } from '@/config/brand';
+
+export const metadata: Metadata = {
+  title: `Facebook Publish Test | Admin ${BRAND.name}`,
+};
 
 export const dynamic = 'force-dynamic';
 

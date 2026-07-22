@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
@@ -6,6 +7,11 @@ import AdminShell from '@/components/admin/AdminShell';
 import { formatRelativeDate } from '@/lib/utils';
 import SocialPostFilters from './SocialPostFilters';
 import SocialPostActions from './SocialPostActions';
+import { BRAND } from '@/config/brand';
+
+export const metadata: Metadata = {
+  title: `Social Posts | Admin ${BRAND.name}`,
+};
 
 export const dynamic = 'force-dynamic';
 

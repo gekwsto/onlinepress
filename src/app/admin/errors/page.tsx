@@ -1,9 +1,15 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { SystemEventStatus } from '@/generated/prisma/enums';
 import AdminShell from '@/components/admin/AdminShell';
 import { formatRelativeDate } from '@/lib/utils';
+import { BRAND } from '@/config/brand';
+
+export const metadata: Metadata = {
+  title: `Error Center | Admin ${BRAND.name}`,
+};
 
 export const dynamic = 'force-dynamic';
 
